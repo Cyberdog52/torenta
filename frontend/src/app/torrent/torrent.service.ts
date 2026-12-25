@@ -3,6 +3,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { catchError, map, Observable, of, shareReplay, switchMap, timer } from 'rxjs';
 import { DownloadDto } from '../shared/dto/torrent/DownloadDto';
 import { DownloadRequestDto } from '../shared/dto/torrent/DownloadRequestDto';
+import { DirectMagnetDownloadRequestDto } from '../shared/dto/torrent/DirectMagnetDownloadRequestDto';
 import { TorrentEntry } from '../shared/dto/pirateBay/TorrentEntry';
 import { NotificationService } from '../shared/notification/notification.service';
 import { NotificationType } from '../shared/dto/notification/Notification';
@@ -41,6 +42,11 @@ export class TorrentService {
 
   startTorrent(downloadRequest: DownloadRequestDto): Observable<void> {
     return this.httpClient.post<void>(BACKEND_URL, downloadRequest);
+  }
+
+  startMagnet(magnetLink: string): Observable<void> {
+    const request: DirectMagnetDownloadRequestDto = { magnetLink };
+    return this.httpClient.post<void>(`${BACKEND_URL}/magnet`, request);
   }
 
   pauseTorrent(id: string): Observable<void> {

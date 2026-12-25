@@ -8,6 +8,7 @@ public class UserPreference {
     private String tmdbServiceKey;
     private String openAiApiKey;
     private String pirateBayFrontendUrl;
+    private boolean aiConciergeEnabled;
 
     //used for jackson
     public UserPreference() {
@@ -26,10 +27,20 @@ public class UserPreference {
             String tmdbServiceKey,
             String openAiApiKey,
             String pirateBayFrontendUrl) {
+        this(downloadDirectoryPath, tmdbServiceKey, openAiApiKey, pirateBayFrontendUrl, false);
+    }
+
+    public UserPreference(
+            String downloadDirectoryPath,
+            String tmdbServiceKey,
+            String openAiApiKey,
+            String pirateBayFrontendUrl,
+            boolean aiConciergeEnabled) {
         this.downloadDirectoryPath = downloadDirectoryPath;
         this.tmdbServiceKey = tmdbServiceKey;
         this.openAiApiKey = openAiApiKey;
         this.pirateBayFrontendUrl = pirateBayFrontendUrl;
+        this.aiConciergeEnabled = aiConciergeEnabled;
     }
 
     public String getDownloadDirectoryPath() {
@@ -48,6 +59,10 @@ public class UserPreference {
         return pirateBayFrontendUrl;
     }
 
+    public boolean isAiConciergeEnabled() {
+        return aiConciergeEnabled;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -56,11 +71,17 @@ public class UserPreference {
         return Objects.equals(downloadDirectoryPath, that.downloadDirectoryPath)
                 && Objects.equals(tmdbServiceKey, that.tmdbServiceKey)
                 && Objects.equals(openAiApiKey, that.openAiApiKey)
-                && Objects.equals(pirateBayFrontendUrl, that.pirateBayFrontendUrl);
+                && Objects.equals(pirateBayFrontendUrl, that.pirateBayFrontendUrl)
+                && aiConciergeEnabled == that.aiConciergeEnabled;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(downloadDirectoryPath, tmdbServiceKey, openAiApiKey, pirateBayFrontendUrl);
+        return Objects.hash(
+                downloadDirectoryPath,
+                tmdbServiceKey,
+                openAiApiKey,
+                pirateBayFrontendUrl,
+                aiConciergeEnabled);
     }
 }

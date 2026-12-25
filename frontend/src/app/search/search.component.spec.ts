@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { SearchComponent } from './search.component';
 import { ComponentFixture } from '@angular/core/testing';
 import { ConciergeSearchResponseDto } from '../shared/dto/concierge/ConciergeSearchResponseDto';
+import { PreferenceService } from '../preference/preference.service';
 
 const EMPTY_RESPONSE = {
   intent: {
@@ -45,8 +46,50 @@ describe('SearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SearchComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: PreferenceService,
+          useValue: {
+            preferenceResource: {
+              hasValue: () => true,
+              value: () => ({
+                downloadDirectoryPath: '/tmp',
+                tmdbServiceKey: 'test-key',
+                openAiApiKey: null,
+                pirateBayFrontendUrl: 'https://piratebay.party',
+                aiConciergeEnabled: true,
+              }),
+            },
+          },
+        },
+      ],
     }).compileComponents();
+  });
+
+  it('hides the concierge when it is disabled in preferences', async () => {
+    TestBed.overrideProvider(PreferenceService, {
+      useValue: {
+        preferenceResource: {
+          hasValue: () => true,
+          value: () => ({
+            downloadDirectoryPath: '/tmp',
+            tmdbServiceKey: 'test-key',
+            openAiApiKey: null,
+            pirateBayFrontendUrl: 'https://piratebay.party',
+            aiConciergeEnabled: false,
+          }),
+        },
+      },
+    });
+    const fixture = TestBed.createComponent(SearchComponent);
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.concierge-card')).toBeNull();
+    expect(compiled.querySelectorAll('mat-card')).toHaveLength(4);
   });
 
   it('renders the concierge before the three existing search cards without firing requests', async () => {
@@ -54,8 +97,11 @@ describe('SearchComponent', () => {
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('mat-card')).toHaveLength(4);
+    expect(compiled.querySelectorAll('mat-card')).toHaveLength(5);
     expect(compiled.querySelector('mat-card h2')?.textContent).toContain('AI Concierge');
+    expect(compiled.querySelector('mat-card:last-child h2')?.textContent).toContain(
+      'Download Magnet Link',
+    );
     expect(conciergeInput(fixture).getAttribute('placeholder')).toContain('For example:');
 
     // Empty queries must keep the resources idle.

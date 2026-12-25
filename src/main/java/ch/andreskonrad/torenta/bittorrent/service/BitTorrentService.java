@@ -1,5 +1,7 @@
 package ch.andreskonrad.torenta.bittorrent.service;
 
+import bt.magnet.MagnetUri;
+import bt.magnet.MagnetUriParser;
 import bt.runtime.BtClient;
 import bt.runtime.Config;
 import bt.torrent.TorrentSessionState;
@@ -12,6 +14,7 @@ import ch.andreskonrad.torenta.bittorrent.dto.DownloadResumeCheckpoint;
 import ch.andreskonrad.torenta.bittorrent.dto.DownloadResumeFile;
 import ch.andreskonrad.torenta.directory.service.DirectoryService;
 import ch.andreskonrad.torenta.tmdb.dto.TmdbMovieDetailDto;
+import ch.andreskonrad.torenta.torrent.dto.TorrentEntry;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +52,8 @@ public class BitTorrentService {
     private static final int MAX_ACTIVE_PEER_CONNECTIONS_PER_TORRENT = 20;
     private static final int MAX_PENDING_CONNECTION_REQUESTS = 25;
     private static final int MAX_IO_QUEUE_SIZE = 4096;
+    private static final int MAX_MAGNET_LINK_LENGTH = 8192;
+    private static final int FALLBACK_NAME_HASH_LENGTH = 12;
 
     private final DirectoryService directoryService;
     private final BitTorrentClientFactory clientFactory;
@@ -164,7 +169,7 @@ public class BitTorrentService {
         String magnetLink = downloadRequest.getTorrentEntry().getMagnetLink();
         String id = DownloadIdGenerator.generate(magnetLink);
         if (downloads.get(id) != null) {
-            throw new IllegalStateException("Already downloading a torrent with magnet link: " + magnetLink);
+            throw new DownloadAlreadyExistsException("Already downloading a torrent with magnet link: " + magnetLink);
         }
 
         Path stagingDirectory = recordStore.payloadDirectory(root, id);
@@ -236,6 +241,43 @@ public class BitTorrentService {
             preferredDownloadFolder = this.directoryService.createDirectoryToSaveMovie(downloadRequest.getMovieDetail().getTitle(), getReleaseYear(downloadRequest.getMovieDetail()));
         }
         startDownload(downloadRequest, preferredDownloadFolder);
+    }
+
+    public void startDirectMagnetDownload(String magnetLink) {
+        if (magnetLink == null || magnetLink.isBlank()) {
+            throw new IllegalArgumentException("Magnet link is required.");
+        }
+        String normalizedMagnetLink = magnetLink.trim();
+        if (normalizedMagnetLink.length() > MAX_MAGNET_LINK_LENGTH) {
+            throw new IllegalArgumentException("Magnet link is too long.");
+        }
+
+        MagnetUri magnetUri;
+        try {
+            magnetUri = MagnetUriParser.lenientParser().parse(normalizedMagnetLink);
+        } catch (RuntimeException exception) {
+            throw new IllegalArgumentException("Magnet link is invalid or unsupported.", exception);
+        }
+        String infoHash = magnetUri.getTorrentId().toString();
+        String displayName = magnetUri.getDisplayName()
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .orElse("Magnet " + infoHash.substring(0, FALLBACK_NAME_HASH_LENGTH));
+        TorrentEntry torrentEntry = new TorrentEntry(
+                displayName,
+                normalizedMagnetLink,
+                "",
+                "",
+                "",
+                "",
+                0,
+                0,
+                "",
+                "",
+                false,
+                false
+        );
+        startDownloadToPreferredFolder(new DownloadRequest(null, torrentEntry, null, null));
     }
 
     /** Pauses a currently running download by stopping its engine client without failing it. */

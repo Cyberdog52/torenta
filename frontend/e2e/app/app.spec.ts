@@ -16,4 +16,7 @@ test('starts the application', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/search$/);
   await expect(page.locator('mat-toolbar')).toContainText('Torenta');
+  const cards = page.locator('mat-card');
+  await expect(cards.last().getByRole('heading', { name: 'Download Magnet Link' })).toBeVisible();
+  await expect(cards.last().getByLabel('Magnet link')).toBeVisible();
 });

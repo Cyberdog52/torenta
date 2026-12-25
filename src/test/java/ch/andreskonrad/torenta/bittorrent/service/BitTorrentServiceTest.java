@@ -102,6 +102,42 @@ class BitTorrentServiceTest {
     }
 
     @Test
+    void startDirectMagnetDownload_usesDisplayNameAndPreferredRoot() {
+        String magnetLink = "magnet:?xt=urn:btih:0123456789012345678901234567890123456789&dn=Example%20Download";
+
+        service.startDirectMagnetDownload("  " + magnetLink + "  ");
+
+        String id = DownloadIdGenerator.generate(magnetLink);
+        Download download = service.getDownload(id);
+        assertEquals(root, download.getFinalTargetDirectory());
+        assertEquals("Example Download", download.getDownloadRequest().getTorrentEntry().getName());
+        assertEquals(magnetLink, download.getDownloadRequest().getTorrentEntry().getMagnetLink());
+    }
+
+    @Test
+    void startDirectMagnetDownload_usesShortInfoHashWhenDisplayNameIsMissing() {
+        String magnetLink = "magnet:?xt=urn:btih:abcdefabcdefabcdefabcdefabcdefabcdefabcd";
+
+        service.startDirectMagnetDownload(magnetLink);
+
+        String id = DownloadIdGenerator.generate(magnetLink);
+        assertEquals(
+                "Magnet abcdefabcdef",
+                service.getDownload(id).getDownloadRequest().getTorrentEntry().getName()
+        );
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "https://example.com/file", "magnet:?dn=MissingHash",
+            "magnet:?xt=urn:btih:too-short"})
+    void startDirectMagnetDownload_rejectsInvalidLinks(String magnetLink) {
+        assertThrows(IllegalArgumentException.class, () -> service.startDirectMagnetDownload(magnetLink));
+
+        verify(clientFactory, never()).create(any(), any(), any(), any());
+    }
+
+    @Test
     void startDownloadToPreferredFolder_usesSeriesSeasonDirectory() {
         Path seasonDirectory = root.resolve("Series").resolve("Show").resolve("S03");
         TmdbSeriesDetailDto series = mock(TmdbSeriesDetailDto.class);

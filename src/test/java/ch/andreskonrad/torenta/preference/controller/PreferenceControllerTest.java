@@ -46,7 +46,8 @@ class PreferenceControllerTest {
                                   "downloadDirectoryPath": "/media/downloads",
                                   "tmdbServiceKey": "tmdb-key",
                                   "openAiApiKey": "openai-key",
-                                  "pirateBayFrontendUrl": "https://piratebay.party"
+                                  "pirateBayFrontendUrl": "https://piratebay.party",
+                                  "aiConciergeEnabled": true
                                 }
                                 """))
                 .andExpect(status().isOk())
@@ -58,6 +59,7 @@ class PreferenceControllerTest {
         assertEquals("tmdb-key", captor.getValue().getTmdbServiceKey());
         assertEquals("openai-key", captor.getValue().getOpenAiApiKey());
         assertEquals("https://piratebay.party", captor.getValue().getPirateBayFrontendUrl());
+        assertEquals(true, captor.getValue().isAiConciergeEnabled());
     }
 
     @Test
@@ -81,14 +83,16 @@ class PreferenceControllerTest {
                         "/media/downloads",
                         "tmdb-key",
                         "openai-key",
-                        "https://piratebay.party"));
+                        "https://piratebay.party",
+                        true));
 
         mockMvc.perform(get("/api/preference"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.downloadDirectoryPath").value("/media/downloads"))
                 .andExpect(jsonPath("$.tmdbServiceKey").value("tmdb-key"))
                 .andExpect(jsonPath("$.openAiApiKey").value("openai-key"))
-                .andExpect(jsonPath("$.pirateBayFrontendUrl").value("https://piratebay.party"));
+                .andExpect(jsonPath("$.pirateBayFrontendUrl").value("https://piratebay.party"))
+                .andExpect(jsonPath("$.aiConciergeEnabled").value(true));
     }
 
     @Test

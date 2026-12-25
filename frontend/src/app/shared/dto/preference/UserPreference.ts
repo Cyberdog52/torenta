@@ -3,4 +3,5 @@ export interface UserPreference {
   tmdbServiceKey: string | null;
   openAiApiKey: string | null;
   pirateBayFrontendUrl: string | null;
+  aiConciergeEnabled: boolean;
 }

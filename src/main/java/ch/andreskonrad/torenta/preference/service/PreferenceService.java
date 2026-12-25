@@ -29,6 +29,7 @@ public class PreferenceService {
     private static final String PREFERENCE_TMDB_SERVICE_KEY = "tmdbServiceKey";
     private static final String PREFERENCE_OPENAI_API_KEY = "openAiApiKey";
     private static final String PREFERENCE_PIRATE_BAY_FRONTEND_URL = "pirateBayFrontendUrl";
+    private static final String PREFERENCE_AI_CONCIERGE_ENABLED = "aiConciergeEnabled";
     private static final List<String> DEFAULT_PIRATE_BAY_FRONTEND_URLS = List.of(
             "https://piratebay.party",
             "https://thepiratebay10.xyz");
@@ -43,8 +44,14 @@ public class PreferenceService {
         String tmdbServiceKey = userPreferenceRoot.get(PREFERENCE_TMDB_SERVICE_KEY, null);
         String openAiApiKey = userPreferenceRoot.get(PREFERENCE_OPENAI_API_KEY, null);
         String pirateBayFrontendUrl = loadPirateBayFrontendUrl(userPreferenceRoot);
+        boolean aiConciergeEnabled = userPreferenceRoot.getBoolean(PREFERENCE_AI_CONCIERGE_ENABLED, false);
 
-        return new UserPreference(downloadDirectoryPath, tmdbServiceKey, openAiApiKey, pirateBayFrontendUrl);
+        return new UserPreference(
+                downloadDirectoryPath,
+                tmdbServiceKey,
+                openAiApiKey,
+                pirateBayFrontendUrl,
+                aiConciergeEnabled);
     }
 
     public void setDirectoryService(DirectoryService directoryService) {
@@ -73,6 +80,7 @@ public class PreferenceService {
         } else {
             userPreferenceRoot.put(PREFERENCE_PIRATE_BAY_FRONTEND_URL, pirateBayFrontendUrl.toString());
         }
+        userPreferenceRoot.putBoolean(PREFERENCE_AI_CONCIERGE_ENABLED, preferences.isAiConciergeEnabled());
 
         if (this.directoryService != null) {
             this.directoryService.setup();

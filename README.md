@@ -43,9 +43,17 @@ tried before the built-in fallback list. If it fails to connect, returns an HTTP
 return a compatible search page, Torenta selects and stores the next working built-in frontend.
 Custom values must be public HTTPS origins without credentials, paths, query strings, or fragments.
 
+#### Direct magnet downloads
+
+The bottom of the `/search` page accepts supported v1 magnet links. Direct magnet downloads use the
+link's display name when available and download into the configured media folder rather than a
+movie or series subfolder. Links without a display name are shown with a shortened info hash on the
+Downloads page.
+
 #### AI Concierge
 
-The `/search` page includes a natural-language AI Concierge. It uses **Ollama** by default.
+The `/search` page includes an optional natural-language AI Concierge. Enable it in Preferences to
+show it on the Search page. It uses **Ollama** by default.
 
 ##### Install Ollama
 
@@ -89,7 +97,7 @@ After Ollama is running, download Torenta's configured model once:
 ollama pull qwen3:8b
 ```
 
-Start Torenta, open `/search`, and use the AI Concierge. Torenta connects to Ollama at
+Start Torenta, enable the AI Concierge in Preferences, open `/search`, and use it. Torenta connects to Ollama at
 `http://localhost:11434`; you do not need to run the model separately.
 
 The tracked `src/main/resources/application.properties` contains the non-sensitive defaults for

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { UserPreference } from '../shared/dto/preference/UserPreference';
 
 const BACKEND_URL = 'api/preference';
@@ -12,6 +12,8 @@ export class PreferenceService {
   readonly preferenceResource = httpResource<UserPreference>(() => BACKEND_URL);
 
   save(preferences: UserPreference): Observable<void> {
-    return this.httpClient.post<void>(BACKEND_URL, preferences);
+    return this.httpClient
+      .post<void>(BACKEND_URL, preferences)
+      .pipe(tap(() => this.preferenceResource.set(preferences)));
   }
 }

@@ -35,6 +35,8 @@ import { catchError, map, of, Subject, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NotificationService } from '../shared/notification/notification.service';
 import { NotificationType } from '../shared/dto/notification/Notification';
+import { DirectMagnetComponent } from '../torrent/direct-magnet/direct-magnet.component';
+import { PreferenceService } from '../preference/preference.service';
 
 type MediaKind = 'series' | 'movie';
 
@@ -58,6 +60,7 @@ const TMDB_KEY_ERROR_MESSAGE = 'Set your TMDB service key in Preferences to star
     MovieDetailComponent,
     TorrentSuggestionsComponent,
     OverviewPopoverComponent,
+    DirectMagnetComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './search.component.scss',
@@ -67,7 +70,11 @@ export class SearchComponent {
   private readonly searchService = inject(SearchService);
   private readonly conciergeRequests = new Subject<string | null>();
   private readonly notificationService = inject(NotificationService);
+  private readonly preferenceResource = inject(PreferenceService).preferenceResource;
 
+  protected readonly aiConciergeEnabled = computed(
+    () => safeValue(this.preferenceResource)?.aiConciergeEnabled === true,
+  );
   protected readonly conciergePrompt = signal('');
   protected readonly conciergeResults = signal<ConciergeResultDto[]>([]);
   protected readonly conciergeLoading = signal(false);

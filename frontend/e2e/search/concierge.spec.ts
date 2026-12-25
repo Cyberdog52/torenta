@@ -29,6 +29,7 @@ test.fixme('uses the real concierge backend flow with protocol-mocked providers'
           downloadDirectoryPath: '/tmp',
           tmdbServiceKey: 'test-key',
           openAiApiKey: null,
+          aiConciergeEnabled: true,
         },
       });
     } else {

@@ -83,6 +83,19 @@ public class PreferenceServiceTest {
         UserPreference storedPreferences = preferenceService.loadPreferences();
 
         assertEquals(DEFAULT_PIRATE_BAY_FRONTEND_URL, storedPreferences.getPirateBayFrontendUrl());
+        assertEquals(false, storedPreferences.isAiConciergeEnabled());
+    }
+
+    @Test
+    public void saveAiConciergeEnabled_stored() {
+        UserPreference userPreferences = new UserPreference(
+                "C:/", "tmdb-key", "openai-key", "https://1.1.1.1", true);
+        when(preferences.getBoolean("aiConciergeEnabled", false)).thenReturn(true);
+
+        preferenceService.save(userPreferences);
+
+        assertEquals(true, preferenceService.loadPreferences().isAiConciergeEnabled());
+        verify(preferences).putBoolean("aiConciergeEnabled", true);
     }
 
     @Test

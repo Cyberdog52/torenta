@@ -11,5 +11,6 @@ test('loads preferences from the backend', async ({ page }) => {
   expect((await preferencesResponse).ok()).toBeTruthy();
   await expect(page.getByLabel('Root folder for downloads')).toBeVisible();
   await expect(page.getByLabel('OpenAI API key')).toBeVisible();
+  await expect(page.getByLabel('Enable AI Concierge')).toBeVisible();
   await expect(page.getByLabel('Pirate Bay frontend URL')).toBeVisible();
 });

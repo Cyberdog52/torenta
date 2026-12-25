@@ -28,5 +28,14 @@ describe('TorrentService lifecycle actions', () => {
     request.flush(null);
   });
 
+  it('posts a direct magnet request to its dedicated endpoint', () => {
+    service.startMagnet('magnet:?xt=urn:btih:abc').subscribe();
+
+    const request = http.expectOne('api/bittorrent/magnet');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ magnetLink: 'magnet:?xt=urn:btih:abc' });
+    request.flush(null);
+  });
+
   afterEach(() => http.verify());
 });

@@ -5,6 +5,7 @@ import ch.andreskonrad.torenta.bittorrent.dto.DownloadDto;
 import ch.andreskonrad.torenta.bittorrent.dto.DownloadRequest;
 import ch.andreskonrad.torenta.bittorrent.dto.DownloadState;
 import ch.andreskonrad.torenta.bittorrent.service.BitTorrentService;
+import ch.andreskonrad.torenta.bittorrent.service.DownloadAlreadyExistsException;
 import ch.andreskonrad.torenta.bittorrent.service.DownloadNotFoundException;
 import ch.andreskonrad.torenta.bittorrent.service.DownloadOperationException;
 import ch.andreskonrad.torenta.bittorrent.service.InvalidDownloadStateException;
@@ -90,6 +91,56 @@ class BittorrentControllerTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string(""));
+    }
+
+    @Test
+    void startMagnetDownload_bindsLinkAndReturnsOk() throws Exception {
+        mockMvc.perform(post("/api/bittorrent/magnet")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "magnetLink": "magnet:?xt=urn:btih:0123456789012345678901234567890123456789"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
+
+        verify(bitTorrentService).startDirectMagnetDownload(
+                "magnet:?xt=urn:btih:0123456789012345678901234567890123456789");
+    }
+
+    @Test
+    void startMagnetDownload_invalidLinkReturnsBadRequest() throws Exception {
+        doThrow(new IllegalArgumentException("invalid"))
+                .when(bitTorrentService).startDirectMagnetDownload("not-a-magnet");
+
+        mockMvc.perform(post("/api/bittorrent/magnet")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"magnetLink\":\"not-a-magnet\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(""));
+    }
+
+    @Test
+    void startMagnetDownload_duplicateReturnsBadRequest() throws Exception {
+        doThrow(new DownloadAlreadyExistsException("duplicate"))
+                .when(bitTorrentService).startDirectMagnetDownload("magnet:?xt=urn:btih:duplicate");
+
+        mockMvc.perform(post("/api/bittorrent/magnet")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"magnetLink\":\"magnet:?xt=urn:btih:duplicate\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void startMagnetDownload_setupFailureReturnsInternalServerError() throws Exception {
+        doThrow(new DownloadOperationException("setup failed"))
+                .when(bitTorrentService).startDirectMagnetDownload("magnet:?xt=urn:btih:setup");
+
+        mockMvc.perform(post("/api/bittorrent/magnet")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"magnetLink\":\"magnet:?xt=urn:btih:setup\"}"))
+                .andExpect(status().isInternalServerError());
     }
 
     @Test

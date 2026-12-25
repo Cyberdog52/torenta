@@ -38,6 +38,14 @@
           (ngModelChange)="setOpenAiApiKey($event)"
         />
       </mat-form-field>
+      <mat-slide-toggle
+        class="concierge-toggle"
+        name="aiConciergeEnabled"
+        [ngModel]="preferences.aiConciergeEnabled"
+        (ngModelChange)="setAiConciergeEnabled($event)"
+      >
+        Enable AI Concierge
+      </mat-slide-toggle>
       <mat-form-field appearance="outline">
         <mat-label>Pirate Bay frontend URL</mat-label>
         <input

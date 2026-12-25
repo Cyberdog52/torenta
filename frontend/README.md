@@ -77,8 +77,8 @@ npm run e2e:ui
 ```
 
 The suite verifies that the application renders, Preferences load through the frontend proxy, and
-AI Concierge recommendations flow through the real Spring endpoint while only Ollama and TMDB are
-protocol-mocked.
+enabled AI Concierge recommendations flow through the real Spring endpoint while only Ollama and
+TMDB are protocol-mocked.
 
 Tests are organized by feature under `e2e/`, for example `e2e/app/` and `e2e/preferences/`.
 

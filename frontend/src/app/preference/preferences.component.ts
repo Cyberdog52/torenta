@@ -4,6 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { PreferenceService } from './preference.service';
 import { UserPreference } from '../shared/dto/preference/UserPreference';
 import { NotificationService } from '../shared/notification/notification.service';
@@ -12,7 +13,14 @@ import { safeValue } from '../shared/resource';
 
 @Component({
   selector: 'app-preferences',
-  imports: [FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSlideToggleModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './preferences.component.scss',
   templateUrl: './preferences.component.html',
@@ -86,6 +94,12 @@ export class PreferencesComponent {
             ...preferences,
             openAiApiKey: openAiApiKey || null,
           },
+    );
+  }
+
+  protected setAiConciergeEnabled(aiConciergeEnabled: boolean): void {
+    this.userPreferences.update((preferences) =>
+      preferences == null ? preferences : { ...preferences, aiConciergeEnabled },
     );
   }
 
