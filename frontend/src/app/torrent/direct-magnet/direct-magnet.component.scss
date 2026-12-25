@@ -1,0 +1,22 @@
+.direct-magnet-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.download-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+  .direct-magnet-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

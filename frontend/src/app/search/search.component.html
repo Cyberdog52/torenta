@@ -213,6 +213,7 @@
       <input
         #movieInput
         matInput
+        [value]="movieInputValue()"
         (input)="updateInputValue(movieInputValue, movieInput)"
         (appDelayedKeyup)="movieQuery.set($event)"
         autocomplete="off"

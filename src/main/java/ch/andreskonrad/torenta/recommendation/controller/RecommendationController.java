@@ -1,6 +1,7 @@
 package ch.andreskonrad.torenta.recommendation.controller;
 
 import ch.andreskonrad.torenta.recommendation.dto.RecommendationResultDto;
+import ch.andreskonrad.torenta.recommendation.dto.TrendingRecommendationResultDto;
 import ch.andreskonrad.torenta.recommendation.service.RecommendationService;
 import ch.andreskonrad.torenta.tmdb.service.MissingTmdbKeyException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,5 +35,16 @@ public class RecommendationController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return new ResponseEntity<>(recommendations, HttpStatus.OK);
+    }
+
+    @GetMapping("/trending")
+    public ResponseEntity<TrendingRecommendationResultDto> getWeeklyTrending() {
+        try {
+            return new ResponseEntity<>(recommendationService.getWeeklyTrending(), HttpStatus.OK);
+        } catch (MissingTmdbKeyException exception) {
+            return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
+        } catch (Exception exception) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }

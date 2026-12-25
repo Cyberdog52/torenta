@@ -252,6 +252,8 @@ Add new functionality as a new feature slice following this pattern; do not crea
   anything touching protected/security-sensitive files, describe the plan and get approval first.
 - **Generate tests** for new functionality and **update documentation** when behavior changes.
 - **Verify** your change builds/tests where feasible before declaring done.
+- **Add every newly created task file to Git** before declaring the task complete; do not leave
+  implementation files untracked.
 - Never fabricate file paths, commands, or results.
 
 ---

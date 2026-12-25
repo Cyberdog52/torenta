@@ -132,6 +132,17 @@ public class DirectoryServiceTest {
     }
 
     @Test
+    public void hasMedia_matchesNormalizedExistingDirectories() throws IOException {
+        Files.createDirectory(rootFolder.resolve("Movies").resolve("Blade Runner 2049 (2017)"));
+        Files.createDirectory(rootFolder.resolve("Series").resolve("Star Trek Discovery"));
+
+        assertTrue(directoryService.hasMovie("Blade Runner: 2049", 2017));
+        assertFalse(directoryService.hasMovie("Blade Runner: 2049", 1982));
+        assertTrue(directoryService.hasSeries("Star Trek: Discovery"));
+        assertFalse(directoryService.hasSeries("Star Trek: Picard"));
+    }
+
+    @Test
     public void setup_repeatedCallsAreIdempotentAndPreserveContents() throws IOException {
         Path existingMovie = Files.createDirectory(rootFolder.resolve("Movies").resolve("Existing"));
 

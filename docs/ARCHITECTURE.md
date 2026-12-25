@@ -34,7 +34,7 @@ Root package `ch.andreskonrad.torenta`. Each feature is a vertical slice
 | `library`    | Model & manage the local media library (series/seasons/episodes)     | `LibraryService`, `Series`/`Season`/`Episode`    |
 | `directory`  | Browse local directories/files                                        | `DirectoryService`                               |
 | `preference` | Persist user preferences                                             | `PreferenceService`, `UserPreference`            |
-| `recommendation` | Recommend the next un-downloaded aired episode(s) per series in the library | `RecommendationService`                     |
+| `recommendation` | Recommend missing library episodes and TMDB weekly trending media | `RecommendationService`                     |
 
 Cross-cutting config lives at the package root: `TorentaApplication` (entry point) and
 `CustomCacheConfig` + `CacheCustomizer` (Spring Cache). Springdoc auto-configures OpenAPI.
@@ -123,6 +123,16 @@ reformat, or clean it up** — only touch it for a deliberate, user-approved int
    series card additionally has its own `SeriesTorrentsComponent`, which lazily searches
    `TorrentService` (same `<series> S0xE0y` query convention as the Search page) for the top 3
    trusted/VIP torrents by seeders and can start a download directly from the page.
+   Independently, `/api/recommendation/trending` combines TMDB's weekly movie and TV trending feeds,
+   preserves their ranking, and returns the first 10 of each. The SPA loads this once per page visit,
+   separately from the filesystem scan, and only fetches full TMDB details plus torrent choices when
+   the user opens a title's wide Material download dialog. Movies use the existing title query and
+   movie folder; series use a `<title> complete` pack query and download to the series root.
+   Trending TMDB calls use the existing hourly TMDB cache and never use torrent seeders to reorder
+   the feed. Before returning the feed, the service removes series whose first air date is in the
+   future and movies without a past TMDB Digital, Physical, or TV release-date event, so cinema-only
+   titles are not offered for download. It also checks `DirectoryService`'s normalized series and
+   movie/year paths first and excludes titles already represented in the local library.
 
 ## Frontend
 

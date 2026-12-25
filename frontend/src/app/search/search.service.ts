@@ -39,12 +39,18 @@ export class SearchService {
     });
   }
 
-  seriesDetailResource(id: Signal<number>) {
-    return httpResource<TmdbSeriesDetailDto>(() => `${BACKEND_URL}/tv/${id()}`);
+  seriesDetailResource(id: Signal<number | undefined>) {
+    return httpResource<TmdbSeriesDetailDto>(() => {
+      const value = id();
+      return value == null ? undefined : `${BACKEND_URL}/tv/${value}`;
+    });
   }
 
-  movieDetailResource(id: Signal<number>) {
-    return httpResource<TmdbMovieDetailDto>(() => `${BACKEND_URL}/movie/${id()}`);
+  movieDetailResource(id: Signal<number | undefined>) {
+    return httpResource<TmdbMovieDetailDto>(() => {
+      const value = id();
+      return value == null ? undefined : `${BACKEND_URL}/movie/${value}`;
+    });
   }
 
   episodesResource(seriesId: Signal<number>, seasonNumber: Signal<number>) {

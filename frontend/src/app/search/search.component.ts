@@ -111,10 +111,16 @@ export class SearchComponent {
     });
     // Lets other pages (e.g. Recommendations) deep-link into a series search,
     // for example `/search?series=The%20Office`.
-    const seriesName = inject(ActivatedRoute).snapshot.queryParamMap.get('series');
+    const queryParams = inject(ActivatedRoute).snapshot.queryParamMap;
+    const seriesName = queryParams.get('series');
     if (seriesName) {
       this.seriesInputValue.set(seriesName);
       this.seriesQuery.set(seriesName);
+    }
+    const movieName = queryParams.get('movie');
+    if (movieName) {
+      this.movieInputValue.set(movieName);
+      this.movieQuery.set(movieName);
     }
 
     this.conciergeRequests

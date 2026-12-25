@@ -1,0 +1,21 @@
+@if (kind() === 'movie') {
+  @if (movie.isLoading()) {
+    <mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Loading movie downloads" />
+  } @else if (movie.value(); as detail) {
+    <app-torrent-suggestions [movieDetail]="detail" />
+  } @else {
+    <p role="alert">Movie downloads could not be loaded.</p>
+  }
+} @else {
+  @if (series.isLoading()) {
+    <mat-progress-spinner
+      mode="indeterminate"
+      diameter="24"
+      aria-label="Loading series downloads"
+    />
+  } @else if (series.value(); as detail) {
+    <app-torrent-suggestions [seriesDetail]="detail" [searchString]="packQuery()" />
+  } @else {
+    <p role="alert">Series downloads could not be loaded.</p>
+  }
+}

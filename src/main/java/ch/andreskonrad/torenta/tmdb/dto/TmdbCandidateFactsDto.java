@@ -60,6 +60,8 @@ public class TmdbCandidateFactsDto {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ReleaseDate {
         private String certification;
+        private String release_date;
+        private int type;
     }
 
     @NoArgsConstructor

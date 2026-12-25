@@ -65,12 +65,25 @@ public class DirectoryService {
         }
     }
 
+    public boolean hasSeries(String seriesName) {
+        return Files.isDirectory(getPathForSeries(seriesName));
+    }
+
+    public boolean hasMovie(String movieTitle, Integer releaseYear) {
+        return Files.isDirectory(getPathForMovie(movieTitle, releaseYear));
+    }
+
     public Path createDirectoryToSaveSeries(String seriesName, int seasonNumber) {
-        Path seriesPath = getPathForSeries(seriesName);
-        createDirectoryIfNeeded(seriesPath);
+        Path seriesPath = createDirectoryToSaveSeries(seriesName);
         Path seasonPath = seriesPath.resolve(getSeasonName(seasonNumber));
         createDirectoryIfNeeded(seasonPath);
         return seasonPath;
+    }
+
+    public Path createDirectoryToSaveSeries(String seriesName) {
+        Path seriesPath = getPathForSeries(seriesName);
+        createDirectoryIfNeeded(seriesPath);
+        return seriesPath;
     }
 
     public Path createDirectoryToSaveMovie(String movieName, Integer releaseYear) {

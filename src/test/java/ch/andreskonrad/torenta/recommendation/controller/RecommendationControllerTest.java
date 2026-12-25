@@ -1,6 +1,9 @@
 package ch.andreskonrad.torenta.recommendation.controller;
 
 import ch.andreskonrad.torenta.recommendation.dto.RecommendationResultDto;
+import ch.andreskonrad.torenta.recommendation.dto.TrendingRecommendationResultDto;
+import ch.andreskonrad.torenta.tmdb.dto.TmdbMoviesOverviewDto;
+import ch.andreskonrad.torenta.tmdb.dto.TmdbSeriesOverviewDto;
 import ch.andreskonrad.torenta.recommendation.service.RecommendationService;
 import ch.andreskonrad.torenta.tmdb.service.MissingTmdbKeyException;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,6 +81,38 @@ class RecommendationControllerTest {
         when(recommendationService.getRecommendations(14)).thenThrow(new IllegalStateException("failure"));
 
         mockMvc.perform(get("/api/recommendation"))
+                .andExpect(status().isInternalServerError());
+    }
+
+    @Test
+    void trending_returnsMoviesAndSeries() throws Exception {
+        TmdbMoviesOverviewDto movie = org.mockito.Mockito.mock(TmdbMoviesOverviewDto.class);
+        TmdbSeriesOverviewDto series = org.mockito.Mockito.mock(TmdbSeriesOverviewDto.class);
+        when(movie.getTitle()).thenReturn("Movie");
+        when(series.getName()).thenReturn("Series");
+        when(recommendationService.getWeeklyTrending())
+                .thenReturn(new TrendingRecommendationResultDto(List.of(movie), List.of(series)));
+
+        mockMvc.perform(get("/api/recommendation/trending"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.movies[0].title").value("Movie"))
+                .andExpect(jsonPath("$.series[0].name").value("Series"));
+    }
+
+    @Test
+    void trending_missingTmdbKey_returnsPreconditionFailed() throws Exception {
+        when(recommendationService.getWeeklyTrending())
+                .thenThrow(new MissingTmdbKeyException("TmdbKey is null"));
+
+        mockMvc.perform(get("/api/recommendation/trending"))
+                .andExpect(status().isPreconditionFailed());
+    }
+
+    @Test
+    void trending_serviceFailure_returnsInternalServerError() throws Exception {
+        when(recommendationService.getWeeklyTrending()).thenThrow(new IllegalStateException("failure"));
+
+        mockMvc.perform(get("/api/recommendation/trending"))
                 .andExpect(status().isInternalServerError());
     }
 }

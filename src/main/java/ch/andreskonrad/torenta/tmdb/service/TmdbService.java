@@ -101,6 +101,16 @@ public class TmdbService {
         return request(searchMovieUri(searchString), TmdbMoviesSearchResultDto.class);
     }
 
+    @Cacheable(key = "'weeklyTrendingMovies'")
+    public TmdbMoviesSearchResultDto getWeeklyTrendingMovies() {
+        return request(weeklyTrendingUri("movie"), TmdbMoviesSearchResultDto.class);
+    }
+
+    @Cacheable(key = "'weeklyTrendingSeries'")
+    public TmdbSeriesSearchResultDto getWeeklyTrendingSeries() {
+        return request(weeklyTrendingUri("tv"), TmdbSeriesSearchResultDto.class);
+    }
+
     @Cacheable(key = "'movieDiscover:' + #discoverRequest")
     public TmdbMoviesSearchResultDto discoverMovies(TmdbDiscoverRequest discoverRequest) {
         return request(discoverMovieUri(discoverRequest), TmdbMoviesSearchResultDto.class);
@@ -210,6 +220,14 @@ public class TmdbService {
                 .queryParam("query", searchString.toLowerCase(Locale.ROOT))
                 .queryParam("page", "1")
                 .queryParam("include_adult", false)
+                .build()
+                .encode()
+                .toUri();
+    }
+
+    private URI weeklyTrendingUri(String mediaType) {
+        return getDefaultComponentsBuilder()
+                .path("/3/trending/" + mediaType + "/week")
                 .build()
                 .encode()
                 .toUri();

@@ -43,6 +43,16 @@ tried before the built-in fallback list. If it fails to connect, returns an HTTP
 return a compatible search page, Torenta selects and stores the next working built-in frontend.
 Custom values must be public HTTPS origins without credentials, paths, query strings, or fragments.
 
+#### Recommendations
+
+The Recommendations page keeps the local-library scan for missing aired episodes and also shows
+TMDB's top 10 weekly trending movies and series that are already available. Series must have started
+airing, and movies must have a digital, physical, or TV home release rather than only a theatrical
+release. Titles whose normalized movie/year or series directory already exists in the local library
+are omitted. Trending titles can open the matching Search field or lazily load torrent choices for a
+direct download in a wide dialog that shows the full torrent table. Movie downloads use the title;
+series pack downloads search for `<title> complete` and save into the series folder.
+
 #### Direct magnet downloads
 
 The bottom of the `/search` page accepts supported v1 magnet links. Direct magnet downloads use the

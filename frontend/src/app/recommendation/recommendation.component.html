@@ -101,5 +101,121 @@
         </div>
       }
     </div>
+
+    <section class="trending-section" aria-labelledby="trending-movies-heading">
+      <div class="section-heading">
+        <h2 id="trending-movies-heading">Trending movies this week</h2>
+        <span>TMDB weekly trending</span>
+      </div>
+      @if (trendingLoading()) {
+        <p class="trending-status" aria-live="polite">Loading trending movies…</p>
+      } @else {
+        <div class="trending-grid">
+          @for (movie of trendingMovies(); track movie.id) {
+            <article class="trending-card">
+              <img
+                class="trending-poster"
+                width="154"
+                height="231"
+                loading="lazy"
+                [src]="posterUrl(movie.poster_path)"
+                [alt]="'Poster for ' + movie.title"
+              />
+              <div class="trending-copy">
+                <h3>{{ movie.title }}</h3>
+                <p>
+                  @if (movie.release_date) {
+                    {{ movie.release_date.slice(0, 4) }}
+                  }
+                  @if (movie.vote_average > 0) {
+                    <span
+                      ><mat-icon aria-hidden="true">star</mat-icon>{{ movie.vote_average }}</span
+                    >
+                  }
+                </p>
+              </div>
+              <div class="trending-actions">
+                <a
+                  matButton="elevated"
+                  [routerLink]="['/search']"
+                  [queryParams]="{ movie: movie.title }"
+                >
+                  <mat-icon>search</mat-icon>Open search
+                </a>
+                <button
+                  matButton
+                  type="button"
+                  aria-haspopup="dialog"
+                  (click)="openDownloads('movie', movie.id, movie.title)"
+                >
+                  <mat-icon>download</mat-icon>
+                  Find downloads
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="trending-status">No trending movies are available right now.</p>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="trending-section" aria-labelledby="trending-series-heading">
+      <div class="section-heading">
+        <h2 id="trending-series-heading">Trending series this week</h2>
+        <span>TMDB weekly trending</span>
+      </div>
+      @if (trendingLoading()) {
+        <p class="trending-status" aria-live="polite">Loading trending series…</p>
+      } @else {
+        <div class="trending-grid">
+          @for (series of trendingSeries(); track series.id) {
+            <article class="trending-card">
+              <img
+                class="trending-poster"
+                width="154"
+                height="231"
+                loading="lazy"
+                [src]="posterUrl(series.poster_path)"
+                [alt]="'Poster for ' + series.name"
+              />
+              <div class="trending-copy">
+                <h3>{{ series.name }}</h3>
+                <p>
+                  @if (series.first_air_date) {
+                    {{ series.first_air_date.slice(0, 4) }}
+                  }
+                  @if (series.vote_average > 0) {
+                    <span
+                      ><mat-icon aria-hidden="true">star</mat-icon>{{ series.vote_average }}</span
+                    >
+                  }
+                </p>
+              </div>
+              <div class="trending-actions">
+                <a
+                  matButton="elevated"
+                  [routerLink]="['/search']"
+                  [queryParams]="{ series: series.name }"
+                >
+                  <mat-icon>search</mat-icon>Open search
+                </a>
+                <button
+                  matButton
+                  type="button"
+                  aria-haspopup="dialog"
+                  (click)="openDownloads('series', series.id, series.name)"
+                >
+                  <mat-icon>download</mat-icon>
+                  Find downloads
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="trending-status">No trending series are available right now.</p>
+          }
+        </div>
+      }
+    </section>
   </mat-card-content>
 </mat-card>

@@ -234,8 +234,13 @@ public class BitTorrentService {
 
     public void startDownloadToPreferredFolder(DownloadRequest downloadRequest) {
         Path preferredDownloadFolder = this.directoryService.getRootDirectoryPath();
-        if (downloadRequest.getSeriesDetail() != null && downloadRequest.getTmdbEpisode() != null) {
-            preferredDownloadFolder = this.directoryService.createDirectoryToSaveSeries(downloadRequest.getSeriesDetail().getName(), downloadRequest.getTmdbEpisode().getSeason_number());
+        if (downloadRequest.getSeriesDetail() != null) {
+            preferredDownloadFolder = downloadRequest.getTmdbEpisode() == null
+                    ? this.directoryService.createDirectoryToSaveSeries(downloadRequest.getSeriesDetail().getName())
+                    : this.directoryService.createDirectoryToSaveSeries(
+                            downloadRequest.getSeriesDetail().getName(),
+                            downloadRequest.getTmdbEpisode().getSeason_number()
+                    );
         }
         if (downloadRequest.getMovieDetail() != null) {
             preferredDownloadFolder = this.directoryService.createDirectoryToSaveMovie(downloadRequest.getMovieDetail().getTitle(), getReleaseYear(downloadRequest.getMovieDetail()));

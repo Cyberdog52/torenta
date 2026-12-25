@@ -1,0 +1,37 @@
+<mat-card class="direct-magnet-card">
+  <mat-card-header>
+    <h2 mat-card-title>Download Magnet Link</h2>
+  </mat-card-header>
+  <mat-card-content>
+    <form class="direct-magnet-form" (ngSubmit)="startDownload(magnetInput)">
+      <mat-form-field appearance="outline">
+        <mat-label>Magnet link</mat-label>
+        <input
+          #magnetInput
+          matInput
+          name="magnetLink"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          placeholder="magnet:?xt=urn:btih:…"
+          [disabled]="pending()"
+        />
+        <mat-icon matPrefix>link</mat-icon>
+        <mat-hint>Downloads directly to your configured media folder.</mat-hint>
+      </mat-form-field>
+      <button matButton="filled" type="submit" [disabled]="pending()">
+        @if (pending()) {
+          <mat-progress-spinner
+            class="download-spinner"
+            mode="indeterminate"
+            diameter="18"
+            aria-hidden="true"
+          />
+          Starting…
+        } @else {
+          Download
+        }
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>

@@ -160,6 +160,22 @@ class BitTorrentServiceTest {
     }
 
     @Test
+    void startDownloadToPreferredFolder_usesSeriesDirectoryForPack() {
+        Path seriesDirectory = root.resolve("Series").resolve("Show");
+        TmdbSeriesDetailDto series = mock(TmdbSeriesDetailDto.class);
+        when(series.getName()).thenReturn("Show");
+        when(directoryService.createDirectoryToSaveSeries("Show")).thenReturn(seriesDirectory);
+        DownloadRequest request = request(MAGNET_LINK);
+        when(request.getSeriesDetail()).thenReturn(series);
+
+        service.startDownloadToPreferredFolder(request);
+
+        verify(directoryService).createDirectoryToSaveSeries("Show");
+        String id = DownloadIdGenerator.generate(MAGNET_LINK);
+        assertEquals(seriesDirectory, service.getDownload(id).getFinalTargetDirectory());
+    }
+
+    @Test
     void startDownloadToPreferredFolder_usesMovieDirectoryWithValidReleaseYear() {
         Path movieDirectory = root.resolve("Movies").resolve("Movie (2024)");
         TmdbMovieDetailDto movie = movie("Movie", "2024-06-15");

@@ -1,6 +1,7 @@
 import { Injectable, Signal } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { RecommendationResult } from '../shared/dto/recommendation/RecommendationResult';
+import { TrendingRecommendationResult } from '../shared/dto/recommendation/TrendingRecommendationResult';
 
 const BACKEND_URL = 'api/recommendation';
 
@@ -20,5 +21,9 @@ export class RecommendationService {
       url: BACKEND_URL,
       params: { days: days() },
     }));
+  }
+
+  trendingResource() {
+    return httpResource<TrendingRecommendationResult>(() => `${BACKEND_URL}/trending`);
   }
 }

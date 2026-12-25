@@ -458,6 +458,26 @@ describe('SearchComponent', () => {
     httpTesting.verify();
   });
 
+  it('prefills the movie search from a "movie" query param', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: {
+        snapshot: { queryParamMap: convertToParamMap({ movie: 'Arrival' }) },
+      },
+    });
+
+    const fixture = TestBed.createComponent(SearchComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const input = compiled.querySelector<HTMLInputElement>('.movie-search-card input[matInput]');
+    expect(input?.value).toBe('Arrival');
+
+    const httpTesting = TestBed.inject(HttpTestingController);
+    httpTesting.expectOne((r) => r.url === 'api/tmdb/movie').flush({ results: [] });
+    await fixture.whenStable();
+    httpTesting.verify();
+  });
+
   it('clears a search input and removes its result list', async () => {
     vi.useFakeTimers();
     try {

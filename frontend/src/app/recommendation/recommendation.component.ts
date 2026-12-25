@@ -13,10 +13,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { RecommendationService, DEFAULT_RECOMMENDATION_DAYS } from './recommendation.service';
 import { SeriesTorrentsComponent } from './series-torrents/series-torrents.component';
+import { TrendingDownloadsDialogComponent } from './trending-downloads/trending-downloads-dialog.component';
 import { safeValue } from '../shared/resource';
-import { backdropUrl } from '../shared/tmdb-images';
+import { backdropUrl, posterUrl } from '../shared/tmdb-images';
 import { NotificationService } from '../shared/notification/notification.service';
 import { NotificationType } from '../shared/dto/notification/Notification';
 
@@ -40,6 +42,7 @@ const TMDB_KEY_ERROR_MESSAGE = 'Set your TMDB service key in Preferences to star
 export class RecommendationComponent {
   private readonly recommendationService = inject(RecommendationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly dialog = inject(MatDialog);
 
   /**
    * How far back (in days) a series folder must have been touched to still
@@ -51,6 +54,7 @@ export class RecommendationComponent {
   private readonly recommendationsResource = this.recommendationService.recommendationsResource(
     this.days,
   );
+  private readonly trendingResource = this.recommendationService.trendingResource();
 
   protected readonly result = computed(() => safeValue(this.recommendationsResource));
 
@@ -61,8 +65,13 @@ export class RecommendationComponent {
   protected readonly unresolvedSeriesNames = computed(
     () => this.result()?.unresolvedSeriesNames ?? [],
   );
+  protected readonly trending = computed(() => safeValue(this.trendingResource));
+  protected readonly trendingMovies = computed(() => this.trending()?.movies ?? []);
+  protected readonly trendingSeries = computed(() => this.trending()?.series ?? []);
+  protected readonly trendingLoading = this.trendingResource.isLoading;
 
   protected readonly backdropUrl = backdropUrl;
+  protected readonly posterUrl = posterUrl;
 
   constructor() {
     effect(() => {
@@ -84,6 +93,16 @@ export class RecommendationComponent {
         type: NotificationType.INFO,
       });
     });
+    effect(() => {
+      const err = this.trendingResource.error();
+      if (!err || (err instanceof HttpErrorResponse && err.status === 412)) {
+        return;
+      }
+      this.notificationService.notify({
+        content: 'Weekly trending titles could not be loaded.',
+        type: NotificationType.INFO,
+      });
+    });
   }
 
   protected setDays(input: HTMLInputElement): void {
@@ -91,5 +110,14 @@ export class RecommendationComponent {
     if (Number.isFinite(value) && value >= 0) {
       this.days.set(Math.trunc(value));
     }
+  }
+
+  protected openDownloads(kind: 'movie' | 'series', id: number, title: string): void {
+    this.dialog.open(TrendingDownloadsDialogComponent, {
+      data: { kind, id, title },
+      width: '1100px',
+      maxWidth: '96vw',
+      maxHeight: '90vh',
+    });
   }
 }

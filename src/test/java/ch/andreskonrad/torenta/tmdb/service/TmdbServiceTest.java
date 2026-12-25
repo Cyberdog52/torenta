@@ -72,6 +72,30 @@ class TmdbServiceTest {
     }
 
     @Test
+    void weeklyTrending_buildsMovieAndSeriesUrisAndParsesResponses() {
+        AtomicReference<URI> requestedUri = new AtomicReference<>();
+        TmdbService service = serviceReturning(
+                """
+                        {"results":[{"id":550,"title":"Fight Club","name":"The Office"}]}
+                        """,
+                requestedUri
+        );
+
+        assertEquals(550, service.getWeeklyTrendingMovies().getResults().getFirst().getId());
+        assertEquals(
+                "https://api.themoviedb.org/3/trending/movie/week"
+                        + "?api_key=TMDB_API_KEY_PLACEHOLDER&language=en-US",
+                requestedUri.get().toASCIIString()
+        );
+        assertEquals(550, service.getWeeklyTrendingSeries().getResults().getFirst().getId());
+        assertEquals(
+                "https://api.themoviedb.org/3/trending/tv/week"
+                        + "?api_key=TMDB_API_KEY_PLACEHOLDER&language=en-US",
+                requestedUri.get().toASCIIString()
+        );
+    }
+
+    @Test
     void discoverMovies_addsObjectiveFilters() {
         AtomicReference<URI> requestedUri = new AtomicReference<>();
         TmdbService service = serviceReturning(
@@ -367,6 +391,36 @@ class TmdbServiceTest {
                 "https://api.themoviedb.org/3/tv/2"
                         + "?api_key=TMDB_API_KEY_PLACEHOLDER&language=en-US"
                         + "&append_to_response=credits,keywords,watch/providers",
+                requestedUri.get().toASCIIString()
+        );
+    }
+
+    @Test
+    void candidateFacts_parsesMovieReleaseTypeAndDate() {
+        AtomicReference<URI> requestedUri = new AtomicReference<>();
+        TmdbService service = serviceReturning(
+                """
+                        {"release_dates":{"results":[{"release_dates":[
+                          {"release_date":"2026-01-02T00:00:00.000Z","type":4}
+                        ]}]}}
+                        """,
+                requestedUri
+        );
+
+        TmdbCandidateFactsDto facts = service.getCandidateFacts(
+                AiMediaType.MOVIE,
+                1,
+                Set.of(TmdbCandidateFacet.CERTIFICATIONS_MOVIE)
+        );
+        TmdbCandidateFactsDto.ReleaseDate release = facts.getRelease_dates()
+                .getResults().getFirst().getRelease_dates().getFirst();
+
+        assertEquals(4, release.getType());
+        assertEquals("2026-01-02T00:00:00.000Z", release.getRelease_date());
+        assertEquals(
+                "https://api.themoviedb.org/3/movie/1"
+                        + "?api_key=TMDB_API_KEY_PLACEHOLDER&language=en-US"
+                        + "&append_to_response=release_dates",
                 requestedUri.get().toASCIIString()
         );
     }
