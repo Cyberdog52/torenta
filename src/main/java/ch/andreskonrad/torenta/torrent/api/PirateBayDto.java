@@ -165,15 +165,14 @@ public class PirateBayDto {
         builder.setSize(getSizeString());
         builder.setUploadedTime(getPrettyTime());
         builder.setUploaderIsVIP("vip".equalsIgnoreCase(this.status));
-        builder.setMagnetLink(createMagnetURI().toString().replace("https://tpb.party/search/", ""));
+        builder.setMagnetLink(createMagnetURI().toString().replace("https://piratebay.party/search/", ""));
         return builder.createTorrentEntry();
     }
 
 
-
     private URI createMagnetURI() {
         try {
-            URIBuilder uriBuilder = new URIBuilder("https://tpb.party/search/magnet:");
+            URIBuilder uriBuilder = new URIBuilder("https://piratebay.party/search/magnet:");
             uriBuilder.addParameter("xt", "urn:btih:" + this.info_hash);
             uriBuilder.addParameter("dn", this.name);
             for (String tracker : TorrentSearchConstants.trackerList) {
@@ -192,9 +191,9 @@ public class PirateBayDto {
     }
 
     private String getSizeString() {
-        double k = size/1024.0;
-        double m = size/1048576.0;
-        double g = size/1073741824.0;
+        double k = size / 1024.0;
+        double m = size / 1048576.0;
+        double g = size / 1073741824.0;
         String sizeString;
         DecimalFormat dec = new DecimalFormat(" 0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
         if (g >= 1) {

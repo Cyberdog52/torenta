@@ -11,8 +11,8 @@ class TorrentQueryTest {
         TorrentQuery query = new TorrentQuery("L'été & 東京/2?");
 
         assertEquals(
-                "https://apibay.org?q=L%27%C3%A9t%C3%A9+%26+%E6%9D%B1%E4%BA%AC%2F2%3F&cat=",
-                query.getPirateBayBackendSearchString().toASCIIString());
+            "https://apibay.org?q=L%27%C3%A9t%C3%A9+%26+%E6%9D%B1%E4%BA%AC%2F2%3F&cat=",
+            query.getPirateBayBackendSearchString().toASCIIString());
     }
 
     @Test
@@ -20,7 +20,7 @@ class TorrentQueryTest {
         TorrentQuery query = new TorrentQuery("L'été & 東京/2?");
 
         assertEquals(
-                "https://tpb.party/search/L%C3%A9t%C3%A9%20&%20%E6%9D%B1%E4%BA%AC%2F2%3F",
-                query.getPirateBayFrontendSearchURI().toASCIIString());
+            "https://piratebay.party/search/L%C3%A9t%C3%A9%20&%20%E6%9D%B1%E4%BA%AC%2F2%3F",
+            query.getPirateBayFrontendSearchURI().toASCIIString());
     }
 }

@@ -12,34 +12,31 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class PirateBayHtmlAPITest {
 
     @Test
     void searchParsesRowsAndSkipsHeadersAndMalformedRows() {
         Document document = Jsoup.parse("""
-                <table>
-                  <tr class="header">
-                    <td><a>Ignored</a></td><td><a>Header</a></td><td>x</td>
-                    <td><a href="ignored"></a></td><td>x</td><td>1</td><td>2</td><td>x</td>
-                  </tr>
-                  <tr>
-                    <td><a>Video</a></td>
-                    <td><a>Rock &amp; Röll</a></td>
-                    <td>Today 10:30</td>
-                    <td>
-                      <a href="magnet:?xt=urn:btih:ABC"></a>
-                      <img alt="VIP"><span><img alt="Trusted"></span>
-                    </td>
-                    <td>1.00 GiB</td><td>123</td><td>45</td><td>alice</td>
-                  </tr>
-                  <tr><td>malformed</td></tr>
-                </table>
-                """);
+            <table>
+              <tr class="header">
+                <td><a>Ignored</a></td><td><a>Header</a></td><td>x</td>
+                <td><a href="ignored"></a></td><td>x</td><td>1</td><td>2</td><td>x</td>
+              </tr>
+              <tr>
+                <td><a>Video</a></td>
+                <td><a>Rock &amp; Röll</a></td>
+                <td>Today 10:30</td>
+                <td>
+                  <a href="magnet:?xt=urn:btih:ABC"></a>
+                  <img alt="VIP"><span><img alt="Trusted"></span>
+                </td>
+                <td>1.00 GiB</td><td>123</td><td>45</td><td>alice</td>
+              </tr>
+              <tr><td>malformed</td></tr>
+            </table>
+            """);
         AtomicReference<URI> requestedUri = new AtomicReference<>();
         PirateBayHtmlAPI api = new PirateBayHtmlAPI(uri -> {
             requestedUri.set(uri);
@@ -48,7 +45,7 @@ class PirateBayHtmlAPITest {
 
         List<TorrentEntry> entries = api.find(new TorrentQuery("Rock & Röll"));
 
-        assertEquals(URI.create("https://tpb.party/search/Rock%20&%20R%C3%B6ll"), requestedUri.get());
+        assertEquals(URI.create("https://piratebay.party/search/Rock%20&%20R%C3%B6ll"), requestedUri.get());
         assertEquals(1, entries.size());
         TorrentEntry entry = entries.getFirst();
         assertEquals("Video", entry.getCategory());
@@ -66,16 +63,16 @@ class PirateBayHtmlAPITest {
     @Test
     void searchLeavesUploaderFlagsFalseWithoutIcons() {
         Document document = Jsoup.parse("""
-                <table><tr>
-                  <td><a>Audio</a></td><td><a>Name</a></td><td>Now</td>
-                  <td><a href="magnet:test"></a></td>
-                  <td>10 B</td><td>1</td><td>0</td><td>bob</td>
-                </tr></table>
-                """);
+            <table><tr>
+              <td><a>Audio</a></td><td><a>Name</a></td><td>Now</td>
+              <td><a href="magnet:test"></a></td>
+              <td>10 B</td><td>1</td><td>0</td><td>bob</td>
+            </tr></table>
+            """);
 
         TorrentEntry entry = new PirateBayHtmlAPI(uri -> document)
-                .find(new TorrentQuery("Name"))
-                .getFirst();
+            .find(new TorrentQuery("Name"))
+            .getFirst();
 
         assertFalse(entry.isUploaderIsVIP());
         assertFalse(entry.isUploaderIsTrusted());
@@ -104,8 +101,8 @@ class PirateBayHtmlAPITest {
         });
 
         HttpServerErrorException exception = assertThrows(
-                HttpServerErrorException.class,
-                () -> api.find(new TorrentQuery("offline")));
+            HttpServerErrorException.class,
+            () -> api.find(new TorrentQuery("offline")));
 
         assertEquals(502, exception.getStatusCode().value());
         assertEquals(4, attempts.get());
