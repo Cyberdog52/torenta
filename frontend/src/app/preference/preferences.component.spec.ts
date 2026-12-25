@@ -30,6 +30,7 @@ describe('PreferencesComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     const input = host.querySelector<HTMLInputElement>('input[name="pirateBayFrontendUrl"]');
     expect(input).not.toBeNull();
+    expect(host.querySelector('input[name="openAiApiKey"]')).toBeNull();
     if (input == null) {
       throw new Error('Pirate Bay frontend URL input not found');
     }
@@ -37,6 +38,7 @@ describe('PreferencesComponent', () => {
     input.dispatchEvent(new Event('input'));
     host.querySelector<HTMLButtonElement>('mat-slide-toggle button[role="switch"]')?.click();
     fixture.detectChanges();
+    expect(host.querySelector('input[name="openAiApiKey"]')).not.toBeNull();
 
     host.querySelector<HTMLButtonElement>('mat-card-actions button')?.click();
 

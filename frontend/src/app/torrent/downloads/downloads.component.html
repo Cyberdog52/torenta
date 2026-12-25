@@ -1,6 +1,18 @@
 <mat-card>
   <mat-card-header>
     <h1 mat-card-title>Downloads</h1>
+    @if (removableDownloads().length > 0) {
+      <button
+        matButton="text"
+        type="button"
+        class="remove-all"
+        [disabled]="removingAll() || pendingActions().size > 0"
+        (click)="removeAll()"
+      >
+        <mat-icon aria-hidden="true">clear_all</mat-icon>
+        Remove all
+      </button>
+    }
   </mat-card-header>
   <mat-card-content>
     <p class="visually-hidden" aria-live="polite">

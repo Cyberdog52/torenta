@@ -113,7 +113,7 @@ Start Torenta, enable the AI Concierge in Preferences, open `/search`, and use i
 The tracked `src/main/resources/application.properties` contains the non-sensitive defaults for
 Ollama at `http://localhost:11434` with `qwen3:8b`.
 
-To use OpenAI instead, save the API key on the Preferences page and set
+To use OpenAI instead, enable AI Concierge, save the API key shown on the Preferences page, and set
 `app.ai.provider=OPENAI`. Never add the key to a tracked file. Provider models can be changed with
 `app.ai.ollama.model` or `app.ai.openai.model`. The concierge uses typed, evidence-backed filters
 covering the current TMDB movie/TV Discover API. Unresolved names remain ranking criteria rather
@@ -211,11 +211,11 @@ http://localhost:8080/ (see `frontend/proxy.conf.json`).
 Torenta stores durable download records and partial payloads under
 `<download-directory>/.torenta/downloads/`. Running downloads are recovered as paused after an
 application restart and must be restarted manually. The Downloads page can pause or restart a
-download, stop it and delete only its torrent-owned files, or remove a finished tile while keeping
-the media files. Concurrent downloads share one bounded BitTorrent runtime and listen port instead
-of creating competing network runtimes for each torrent. Torenta prefers port 6891 and automatically
-reserves an available OS-assigned port when another process already uses it; trackers and peers are
-given the port held by the actual incoming connection listener.
+download, stop it and delete only its torrent-owned files, or remove one or all finished tiles while
+keeping the media files. Concurrent downloads share one bounded BitTorrent runtime and listen port
+instead of creating competing network runtimes for each torrent. Torenta prefers port 6891 and
+automatically reserves an available OS-assigned port when another process already uses it; trackers
+and peers are given the port held by the actual incoming connection listener.
 
 Aggregate download diagnostics are available through Spring Boot Actuator at
 `/actuator/metrics/torenta.bittorrent.*`; metric tags never contain download ids, magnet links,

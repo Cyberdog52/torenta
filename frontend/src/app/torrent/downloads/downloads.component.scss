@@ -8,6 +8,14 @@ mat-card-content {
   gap: 16px;
 }
 
+mat-card-header {
+  align-items: center;
+}
+
+.remove-all {
+  margin-left: auto;
+}
+
 .empty {
   grid-column: 1 / -1;
   display: flex;

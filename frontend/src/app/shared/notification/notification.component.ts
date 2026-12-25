@@ -1,36 +1,16 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { NotificationService } from './notification.service';
-import { Notification, NotificationType } from '../dto/notification/Notification';
-
-/** Errors are kept until dismissed, but capped so a flaky backend can't turn this into an infinite scroll. */
-const MAX_ERRORS = 10;
+import { NotificationType } from '../dto/notification/Notification';
 
 @Component({
   selector: 'app-notifications',
-  imports: [MatButtonModule, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div role="alert" aria-live="assertive" aria-atomic="true">
-      @for (error of errors(); track error) {
-        <p class="error">
-          {{ error.content }}
-          <button mat-icon-button type="button" aria-label="Dismiss error" (click)="dismiss(error)">
-            <mat-icon>close</mat-icon>
-          </button>
-        </p>
-      }
-    </div>
-  `,
-  styleUrl: './notification.component.scss',
+  template: '',
 })
 export class NotificationComponent {
   private readonly notificationService = inject(NotificationService);
   private readonly snackBar = inject(MatSnackBar);
-
-  protected readonly errors = signal<Notification[]>([]);
 
   constructor() {
     effect(() => {
@@ -38,28 +18,23 @@ export class NotificationComponent {
       if (notification == null) {
         return;
       }
-      if (notification.type === NotificationType.ERROR) {
-        this.errors.update((errors) => [...errors, notification].slice(-MAX_ERRORS));
-        return;
-      }
-      if (notification.type === NotificationType.WARNING) {
-        this.snackBar.open(notification.content, notification.action?.label, {
-          duration: 10000,
-          politeness: 'assertive',
-          panelClass: ['warning-snackbar'],
-        });
-        return;
-      }
+
+      const isImportant =
+        notification.type === NotificationType.ERROR ||
+        notification.type === NotificationType.WARNING;
       const snackBarRef = this.snackBar.open(notification.content, notification.action?.label, {
-        duration: 5000,
+        duration: isImportant ? 10000 : 5000,
+        politeness: isImportant ? 'assertive' : 'polite',
+        panelClass:
+          notification.type === NotificationType.ERROR
+            ? ['error-snackbar']
+            : notification.type === NotificationType.WARNING
+              ? ['warning-snackbar']
+              : undefined,
       });
       if (notification.action) {
         snackBarRef.onAction().subscribe(() => notification.action?.onClick());
       }
     });
-  }
-
-  protected dismiss(notification: Notification): void {
-    this.errors.update((errors) => errors.filter((error) => error !== notification));
   }
 }

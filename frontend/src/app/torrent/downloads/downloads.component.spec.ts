@@ -32,6 +32,8 @@ describe('DownloadsComponent', () => {
   let downloads$: Subject<DownloadDto[]>;
   let notifications: Notification[];
   let pauseCalls: string[];
+  let removeCalls: string[];
+  let removeRequests: Map<string, Subject<void>>;
 
   function createComponent(): DownloadsComponent {
     return TestBed.runInInjectionContext(() => new DownloadsComponent());
@@ -41,6 +43,8 @@ describe('DownloadsComponent', () => {
     downloads$ = new Subject<DownloadDto[]>();
     notifications = [];
     pauseCalls = [];
+    removeCalls = [];
+    removeRequests = new Map();
 
     TestBed.configureTestingModule({
       providers: [
@@ -54,7 +58,12 @@ describe('DownloadsComponent', () => {
             },
             restartTorrent: () => of(undefined),
             stopAndDeleteTorrent: () => of(undefined),
-            removeTorrentTile: () => of(undefined),
+            removeTorrentTile: (id: string) => {
+              removeCalls.push(id);
+              const request = new Subject<void>();
+              removeRequests.set(id, request);
+              return request;
+            },
           },
         },
         {
@@ -120,5 +129,66 @@ describe('DownloadsComponent', () => {
 
     expect(pauseCalls).toEqual(['download-1']);
     expect(notifications.at(-1)?.content).toContain('paused');
+  });
+
+  it('removes all eligible finished tiles and reports one success', () => {
+    const component = createComponent() as unknown as {
+      removeAll: () => void;
+      removingAll: () => boolean;
+      pendingActions: () => ReadonlySet<string>;
+    };
+    downloads$.next([
+      {
+        ...mockDto,
+        id: 'finished-1',
+        state: DownloadState.FINISHED,
+        capabilities: { ...mockDto.capabilities, canRemove: true },
+      },
+      {
+        ...mockDto,
+        id: 'finished-2',
+        state: DownloadState.FINISHED,
+        capabilities: { ...mockDto.capabilities, canRemove: true },
+      },
+      { ...mockDto, id: 'active', state: DownloadState.STARTED },
+    ]);
+
+    component.removeAll();
+
+    expect(removeCalls).toEqual(['finished-1', 'finished-2']);
+    expect(component.removingAll()).toBe(true);
+    expect(component.pendingActions()).toEqual(new Set(['finished-1', 'finished-2']));
+
+    for (const request of removeRequests.values()) {
+      request.next();
+      request.complete();
+    }
+
+    expect(component.removingAll()).toBe(false);
+    expect(component.pendingActions().size).toBe(0);
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].content).toBe('Removed 2 finished downloads.');
+  });
+
+  it('reports one error if bulk removal fails', () => {
+    const component = createComponent() as unknown as {
+      removeAll: () => void;
+      removingAll: () => boolean;
+    };
+    downloads$.next([
+      {
+        ...mockDto,
+        id: 'finished-1',
+        state: DownloadState.FINISHED,
+        capabilities: { ...mockDto.capabilities, canRemove: true },
+      },
+    ]);
+
+    component.removeAll();
+    removeRequests.get('finished-1')?.error(new Error('request failed'));
+
+    expect(component.removingAll()).toBe(false);
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].content).toBe('Could not remove all finished downloads.');
   });
 });

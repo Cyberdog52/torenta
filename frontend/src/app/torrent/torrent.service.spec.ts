@@ -2,14 +2,21 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { TorrentService } from './torrent.service';
+import { NotificationService } from '../shared/notification/notification.service';
 
 describe('TorrentService lifecycle actions', () => {
   let service: TorrentService;
   let http: HttpTestingController;
+  let notify: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    notify = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: NotificationService, useValue: { notify } },
+      ],
     });
     service = TestBed.inject(TorrentService);
     http = TestBed.inject(HttpTestingController);
@@ -37,5 +44,39 @@ describe('TorrentService lifecycle actions', () => {
     request.flush(null);
   });
 
-  afterEach(() => http.verify());
+  it('notifies once per backend outage and resets after recovery', () => {
+    vi.useFakeTimers();
+    const subscription = service.downloads$.subscribe();
+    vi.advanceTimersByTime(0);
+
+    http.expectOne('api/bittorrent').flush(null, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+    expect(notify).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1000);
+    http.expectOne('api/bittorrent').flush(null, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+    expect(notify).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1000);
+    http.expectOne('api/bittorrent').flush([]);
+    vi.advanceTimersByTime(1000);
+    http.expectOne('api/bittorrent').flush(null, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+
+    expect(notify).toHaveBeenCalledTimes(2);
+    subscription.unsubscribe();
+    vi.useRealTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    http.verify();
+  });
 });

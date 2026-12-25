@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { TorrentService } from '../torrent.service';
@@ -13,12 +14,12 @@ import {
   DownloadDetailComponent,
 } from './download-detail/download-detail.component';
 import { MatDialog } from '@angular/material/dialog';
-import { finalize, Observable } from 'rxjs';
+import { finalize, forkJoin, Observable } from 'rxjs';
 import { ConfirmStopDialogComponent } from './confirm-stop-dialog.component';
 
 @Component({
   selector: 'app-downloads',
-  imports: [MatCardModule, MatIconModule, DownloadDetailComponent],
+  imports: [MatButtonModule, MatCardModule, MatIconModule, DownloadDetailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './downloads.component.scss',
   templateUrl: './downloads.component.html',
@@ -28,12 +29,16 @@ export class DownloadsComponent {
   private readonly notificationService = inject(NotificationService);
   private readonly dialog = inject(MatDialog);
   protected readonly pendingActions = signal<ReadonlySet<string>>(new Set());
+  protected readonly removingAll = signal(false);
 
   /**
    * Only polls while this component is on screen: `toSignal` subscribes here
    * and unsubscribes on destroy, which stops the shared refCounted poll.
    */
   protected readonly downloads = toSignal(this.torrentService.downloads$, { initialValue: [] });
+  protected readonly removableDownloads = computed(() =>
+    this.downloads().filter((download) => download.capabilities.canRemove),
+  );
 
   private previousDownloads: DownloadDto[] = [];
 
@@ -45,7 +50,7 @@ export class DownloadsComponent {
   }
 
   protected requestAction(download: DownloadDto, action: DownloadAction): void {
-    if (this.pendingActions().has(download.id)) {
+    if (this.removingAll() || this.pendingActions().has(download.id)) {
       return;
     }
     if (action === 'stopAndDelete') {
@@ -60,6 +65,40 @@ export class DownloadsComponent {
       return;
     }
     this.runAction(download, action);
+  }
+
+  protected removeAll(): void {
+    const downloads = this.removableDownloads();
+    if (downloads.length === 0 || this.removingAll() || this.pendingActions().size > 0) {
+      return;
+    }
+
+    const ids = downloads.map((download) => download.id);
+    this.removingAll.set(true);
+    this.pendingActions.update((pending) => new Set([...pending, ...ids]));
+    forkJoin(ids.map((id) => this.torrentService.removeTorrentTile(id)))
+      .pipe(
+        finalize(() => {
+          this.removingAll.set(false);
+          this.pendingActions.update((pending) => {
+            const next = new Set(pending);
+            ids.forEach((id) => next.delete(id));
+            return next;
+          });
+        }),
+      )
+      .subscribe({
+        next: () =>
+          this.notificationService.notify({
+            type: NotificationType.INFO,
+            content: `Removed ${downloads.length} finished download${downloads.length === 1 ? '' : 's'}.`,
+          }),
+        error: () =>
+          this.notificationService.notify({
+            type: NotificationType.ERROR,
+            content: 'Could not remove all finished downloads.',
+          }),
+      });
   }
 
   private runAction(download: DownloadDto, action: DownloadAction): void {

@@ -1,6 +1,6 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { catchError, map, Observable, of, shareReplay, switchMap, timer } from 'rxjs';
+import { catchError, map, Observable, of, shareReplay, switchMap, tap, timer } from 'rxjs';
 import { DownloadDto } from '../shared/dto/torrent/DownloadDto';
 import { DownloadRequestDto } from '../shared/dto/torrent/DownloadRequestDto';
 import { DirectMagnetDownloadRequestDto } from '../shared/dto/torrent/DirectMagnetDownloadRequestDto';
@@ -15,6 +15,7 @@ const POLL_INTERVAL_MS = 1000;
 export class TorrentService {
   private readonly httpClient = inject(HttpClient);
   private readonly notificationService = inject(NotificationService);
+  private backendUnavailable = false;
 
   /**
    * Polls the backend for the current downloads, newest first.
@@ -25,13 +26,15 @@ export class TorrentService {
   readonly downloads$: Observable<DownloadDto[]> = timer(0, POLL_INTERVAL_MS).pipe(
     switchMap(() =>
       this.httpClient.get<DownloadDto[]>(BACKEND_URL).pipe(
+        tap(() => (this.backendUnavailable = false)),
         catchError(() => {
-          // A failed poll must not look like "no downloads": tell the user
-          // instead of silently reporting an empty list.
-          this.notificationService.notify({
-            type: NotificationType.ERROR,
-            content: 'Lost connection to the backend. Retrying…',
-          });
+          if (!this.backendUnavailable) {
+            this.backendUnavailable = true;
+            this.notificationService.notify({
+              type: NotificationType.ERROR,
+              content: 'Lost connection to the backend. Retrying…',
+            });
+          }
           return of([]);
         }),
       ),
