@@ -38,6 +38,17 @@
           (ngModelChange)="setOpenAiApiKey($event)"
         />
       </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Pirate Bay frontend URL</mat-label>
+        <input
+          matInput
+          name="pirateBayFrontendUrl"
+          type="url"
+          [ngModel]="preferences.pirateBayFrontendUrl"
+          (ngModelChange)="setPirateBayFrontendUrl($event)"
+        />
+        <mat-hint>The first working frontend is selected and saved automatically.</mat-hint>
+      </mat-form-field>
     </mat-card-content>
     <mat-card-actions>
       <button matButton="elevated" (click)="savePreferences()">Save</button>

@@ -35,6 +35,14 @@ IntelliJ IDEA is optional and only needed if you prefer running/debugging from t
 #### TMDB-Key
 First, you need to get an API key from [TMDB](https://developers.themoviedb.org/3/getting-started/introduction). Configure the key in the application's user preferences (Preferences in the UI).
 
+#### Torrent search frontend
+
+Torenta searches compatible Pirate Bay HTML frontends in order and automatically saves the first
+working frontend in Preferences. You can enter a custom HTTPS origin on the Preferences page; it is
+tried before the built-in fallback list. If it fails to connect, returns an HTTP error, or does not
+return a compatible search page, Torenta selects and stores the next working built-in frontend.
+Custom values must be public HTTPS origins without credentials, paths, query strings, or fragments.
+
 #### AI Concierge
 
 The `/search` page includes a natural-language AI Concierge. It uses **Ollama** by default.

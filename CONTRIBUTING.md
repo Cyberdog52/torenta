@@ -65,7 +65,7 @@ npm run e2e          # Playwright; starts backend and frontend
 - [ ] No secrets, credentials, or protected-file contents are added to any tracked file.
 - [ ] All AI instruction entry points and repository `README.md` files reviewed after code changes —
       especially when setup steps, run commands, endpoints, or behavior changed — and anything made
-      inaccurate or incomplete is updated (`AI_RULES.md §4.6`).
+      inaccurate or incomplete is updated (`AI_RULES.md §4.7`).
 - [ ] No unapproved dependency additions or major version bumps (see `AI_RULES.md §4.5`).
 - [ ] The vendored `src/main/java/bt/**` library is left unrefactored.
 

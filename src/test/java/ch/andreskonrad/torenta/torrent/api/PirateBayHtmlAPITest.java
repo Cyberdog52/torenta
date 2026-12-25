@@ -1,5 +1,6 @@
 package ch.andreskonrad.torenta.torrent.api;
 
+import ch.andreskonrad.torenta.preference.service.PreferenceService;
 import ch.andreskonrad.torenta.torrent.dto.TorrentEntry;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -13,13 +14,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class PirateBayHtmlAPITest {
 
     @Test
     void searchParsesRowsAndSkipsHeadersAndMalformedRows() {
         Document document = Jsoup.parse("""
-            <table>
+            <table id="searchResult">
               <tr class="header">
                 <td><a>Ignored</a></td><td><a>Header</a></td><td>x</td>
                 <td><a href="ignored"></a></td><td>x</td><td>1</td><td>2</td><td>x</td>
@@ -38,7 +42,8 @@ class PirateBayHtmlAPITest {
             </table>
             """);
         AtomicReference<URI> requestedUri = new AtomicReference<>();
-        PirateBayHtmlAPI api = new PirateBayHtmlAPI(uri -> {
+        PreferenceService preferenceService = preferenceService(URI.create("https://piratebay.party"));
+        PirateBayHtmlAPI api = new PirateBayHtmlAPI(preferenceService, (uri, addresses) -> {
             requestedUri.set(uri);
             return document;
         });
@@ -58,19 +63,22 @@ class PirateBayHtmlAPITest {
         assertEquals("alice", entry.getUploader());
         assertTrue(entry.isUploaderIsVIP());
         assertTrue(entry.isUploaderIsTrusted());
+        verify(preferenceService).savePirateBayFrontendUrl(URI.create("https://piratebay.party"));
     }
 
     @Test
     void searchLeavesUploaderFlagsFalseWithoutIcons() {
         Document document = Jsoup.parse("""
-            <table><tr>
+            <table id="searchResult"><tr>
               <td><a>Audio</a></td><td><a>Name</a></td><td>Now</td>
               <td><a href="magnet:test"></a></td>
               <td>10 B</td><td>1</td><td>0</td><td>bob</td>
             </tr></table>
             """);
 
-        TorrentEntry entry = new PirateBayHtmlAPI(uri -> document)
+        TorrentEntry entry = new PirateBayHtmlAPI(
+            preferenceService(URI.create("https://piratebay.party")),
+            (uri, addresses) -> document)
             .find(new TorrentQuery("Name"))
             .getFirst();
 
@@ -79,23 +87,65 @@ class PirateBayHtmlAPITest {
     }
 
     @Test
-    void searchRetriesUntilTransportSucceeds() {
+    void searchFallsBackAndPersistsSuccessfulFrontend() {
+        URI firstFrontend = URI.create("https://1.1.1.1");
+        URI secondFrontend = URI.create("https://8.8.8.8");
+        PreferenceService preferenceService = preferenceService(firstFrontend, secondFrontend);
         AtomicInteger attempts = new AtomicInteger();
-        PirateBayHtmlAPI api = new PirateBayHtmlAPI(uri -> {
-            if (attempts.incrementAndGet() < 3) {
-                throw new IOException("temporary");
+        PirateBayHtmlAPI api = new PirateBayHtmlAPI(preferenceService, (uri, addresses) -> {
+            attempts.incrementAndGet();
+            if (uri.getHost().equals(firstFrontend.getHost())) {
+                throw new IOException("offline");
             }
-            return Jsoup.parse("<table></table>");
+            return Jsoup.parse("<table id=\"searchResult\"></table>");
         });
 
-        assertTrue(api.find(new TorrentQuery("retry")).isEmpty());
-        assertEquals(3, attempts.get());
+        assertTrue(api.find(new TorrentQuery("fallback")).isEmpty());
+        assertEquals(2, attempts.get());
+        verify(preferenceService).savePirateBayFrontendUrl(secondFrontend);
     }
 
     @Test
-    void searchThrowsBadGatewayAfterRetryExhaustion() {
+    void searchFallsBackWhenResponseIsNotASearchPage() {
+        URI firstFrontend = URI.create("https://1.1.1.1");
+        URI secondFrontend = URI.create("https://8.8.8.8");
+        PreferenceService preferenceService = preferenceService(firstFrontend, secondFrontend);
         AtomicInteger attempts = new AtomicInteger();
-        PirateBayHtmlAPI api = new PirateBayHtmlAPI(uri -> {
+        PirateBayHtmlAPI api = new PirateBayHtmlAPI(preferenceService, (uri, addresses) -> {
+            attempts.incrementAndGet();
+            return uri.getHost().equals(firstFrontend.getHost())
+                ? Jsoup.parse("<html><p>Proxy landing page</p></html>")
+                : Jsoup.parse("<table id=\"searchResult\"></table>");
+        });
+
+        assertTrue(api.find(new TorrentQuery("fallback")).isEmpty());
+        assertEquals(2, attempts.get());
+        verify(preferenceService).savePirateBayFrontendUrl(secondFrontend);
+    }
+
+    @Test
+    void searchTreatsValidEmptyResultPageAsSuccess() {
+        URI firstFrontend = URI.create("https://1.1.1.1");
+        URI secondFrontend = URI.create("https://8.8.8.8");
+        PreferenceService preferenceService = preferenceService(firstFrontend, secondFrontend);
+        AtomicInteger attempts = new AtomicInteger();
+        PirateBayHtmlAPI api = new PirateBayHtmlAPI(preferenceService, (uri, addresses) -> {
+            attempts.incrementAndGet();
+            return Jsoup.parse("<table id=\"searchResult\"><tr class=\"header\"></tr></table>");
+        });
+
+        assertTrue(api.find(new TorrentQuery("no matches")).isEmpty());
+        assertEquals(1, attempts.get());
+        verify(preferenceService).savePirateBayFrontendUrl(firstFrontend);
+    }
+
+    @Test
+    void searchThrowsBadGatewayAfterAllFrontendsFail() {
+        PreferenceService preferenceService = preferenceService(
+            URI.create("https://1.1.1.1"),
+            URI.create("https://8.8.8.8"));
+        AtomicInteger attempts = new AtomicInteger();
+        PirateBayHtmlAPI api = new PirateBayHtmlAPI(preferenceService, (uri, addresses) -> {
             attempts.incrementAndGet();
             throw new IOException("offline");
         });
@@ -105,6 +155,12 @@ class PirateBayHtmlAPITest {
             () -> api.find(new TorrentQuery("offline")));
 
         assertEquals(502, exception.getStatusCode().value());
-        assertEquals(4, attempts.get());
+        assertEquals(2, attempts.get());
+    }
+
+    private PreferenceService preferenceService(URI... frontendUrls) {
+        PreferenceService preferenceService = mock(PreferenceService.class);
+        when(preferenceService.loadPirateBayFrontendUrls()).thenReturn(List.of(frontendUrls));
+        return preferenceService;
     }
 }

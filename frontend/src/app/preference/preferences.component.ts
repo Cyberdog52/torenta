@@ -88,4 +88,15 @@ export class PreferencesComponent {
           },
     );
   }
+
+  protected setPirateBayFrontendUrl(pirateBayFrontendUrl: string): void {
+    this.userPreferences.update((preferences) =>
+      preferences == null
+        ? preferences
+        : {
+            ...preferences,
+            pirateBayFrontendUrl: pirateBayFrontendUrl || null,
+          },
+    );
+  }
 }

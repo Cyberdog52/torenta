@@ -29,7 +29,7 @@ Root package `ch.andreskonrad.torenta`. Each feature is a vertical slice
 |--------------|-----------------------------------------------------------------------|--------------------------------------------------|
 | `tmdb`       | Search/fetch movie & series metadata from TMDB; throttles + caches    | `TmdbService`, `RequestThrottler`                |
 | `concierge`  | Extract intent, retrieve TMDB candidates, and rank/explain them       | `AiConciergeService`, `AiProvider`               |
-| `torrent`    | Find torrents by scraping PirateBay HTML                              | `TorrentService`, `PirateBayHtmlAPI`             |
+| `torrent`    | Find torrents with ordered Pirate Bay HTML frontend failover          | `TorrentService`, `PirateBayHtmlAPI`             |
 | `bittorrent` | Start/track/persist downloads via the vendored `bt` engine            | `BitTorrentService`, `Download`, `DownloadRecordStore` |
 | `library`    | Model & manage the local media library (series/seasons/episodes)     | `LibraryService`, `Series`/`Season`/`Episode`    |
 | `directory`  | Browse local directories/files                                        | `DirectoryService`                               |
@@ -58,8 +58,10 @@ reformat, or clean it up** — only touch it for a deliberate, user-approved int
 
 1. **Discover** — SPA calls `TmdbController` → `TmdbService` fetches metadata from TMDB
    (throttled by `RequestThrottler`, cached via `@Cacheable`).
-2. **Find torrent** — SPA calls `TorrentController` → `TorrentService` → `PirateBayHtmlAPI`
-   scrapes result pages with jsoup and returns `TorrentEntry` DTOs.
+2. **Find torrent** — SPA calls `TorrentController` → `TorrentService` → `PirateBayHtmlAPI`.
+   The provider tries the saved public HTTPS frontend followed by distinct built-in fallbacks,
+   validates the result-page structure, persists the first working frontend through
+   `PreferenceService`, and parses its HTML with jsoup into `TorrentEntry` DTOs.
 3. **Download** — SPA calls `BittorrentController` → `BitTorrentService` starts a `Download`
    driven by the vendored `bt/**` engine; progress is exposed as `DownloadState`. Every download is
    durably recorded by `DownloadRecordStore` as `<download-root>/.torenta/downloads/<stable-id>/download.json`

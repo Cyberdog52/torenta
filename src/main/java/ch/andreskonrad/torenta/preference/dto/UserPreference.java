@@ -7,6 +7,7 @@ public class UserPreference {
     private String downloadDirectoryPath;
     private String tmdbServiceKey;
     private String openAiApiKey;
+    private String pirateBayFrontendUrl;
 
     //used for jackson
     public UserPreference() {
@@ -17,9 +18,18 @@ public class UserPreference {
     }
 
     public UserPreference(String downloadDirectoryPath, String tmdbServiceKey, String openAiApiKey) {
+        this(downloadDirectoryPath, tmdbServiceKey, openAiApiKey, null);
+    }
+
+    public UserPreference(
+            String downloadDirectoryPath,
+            String tmdbServiceKey,
+            String openAiApiKey,
+            String pirateBayFrontendUrl) {
         this.downloadDirectoryPath = downloadDirectoryPath;
         this.tmdbServiceKey = tmdbServiceKey;
         this.openAiApiKey = openAiApiKey;
+        this.pirateBayFrontendUrl = pirateBayFrontendUrl;
     }
 
     public String getDownloadDirectoryPath() {
@@ -34,6 +44,10 @@ public class UserPreference {
         return openAiApiKey;
     }
 
+    public String getPirateBayFrontendUrl() {
+        return pirateBayFrontendUrl;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -41,11 +55,12 @@ public class UserPreference {
         UserPreference that = (UserPreference) o;
         return Objects.equals(downloadDirectoryPath, that.downloadDirectoryPath)
                 && Objects.equals(tmdbServiceKey, that.tmdbServiceKey)
-                && Objects.equals(openAiApiKey, that.openAiApiKey);
+                && Objects.equals(openAiApiKey, that.openAiApiKey)
+                && Objects.equals(pirateBayFrontendUrl, that.pirateBayFrontendUrl);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(downloadDirectoryPath, tmdbServiceKey, openAiApiKey);
+        return Objects.hash(downloadDirectoryPath, tmdbServiceKey, openAiApiKey, pirateBayFrontendUrl);
     }
 }

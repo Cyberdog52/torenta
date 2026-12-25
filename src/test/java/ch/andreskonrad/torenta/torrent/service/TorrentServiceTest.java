@@ -1,7 +1,6 @@
 package ch.andreskonrad.torenta.torrent.service;
 
 import ch.andreskonrad.torenta.torrent.api.PirateBayHtmlAPI;
-import ch.andreskonrad.torenta.torrent.api.TorrentParseAPI;
 import ch.andreskonrad.torenta.torrent.api.TorrentProvider;
 import ch.andreskonrad.torenta.torrent.api.TorrentQuery;
 import ch.andreskonrad.torenta.torrent.dto.TorrentEntry;
@@ -31,8 +30,9 @@ class TorrentServiceTest {
         List<TorrentEntry> result = service.search("Film & More");
 
         assertEquals(
-                "https://apibay.org?q=Film+%26+More&cat=",
-                query.get().getPirateBayBackendSearchString().toASCIIString());
+                "https://piratebay.party/search/Film%20&%20More",
+                query.get().getPirateBayFrontendSearchURI(
+                        java.net.URI.create("https://piratebay.party")).toASCIIString());
         assertEquals(List.of(expected), result);
     }
 
@@ -47,9 +47,13 @@ class TorrentServiceTest {
     }
 
     @Test
-    void springWiringSelectsHtmlProviderByDefault() {
+    void springWiringExposesHtmlProvider() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
-            context.register(PirateBayHtmlAPI.class, TorrentParseAPI.class, TorrentService.class);
+            context.registerBean(
+                    ch.andreskonrad.torenta.preference.service.PreferenceService.class,
+                    () -> org.mockito.Mockito.mock(
+                            ch.andreskonrad.torenta.preference.service.PreferenceService.class));
+            context.register(PirateBayHtmlAPI.class, TorrentService.class);
             context.refresh();
 
             TorrentProvider provider = context.getBean(TorrentProvider.class);

@@ -12,31 +12,14 @@ public class TorrentQuery {
     public TorrentQuery(String term) {
     	this.searchString = term;
     }
-    
-    public URI getPirateBayBackendSearchString() {
-        URIBuilder b;
-        try {
-            b = new URIBuilder(TorrentSearchConstants.PirateBayBackendURL);
-            b.addParameter("q", searchString);
-            b.addParameter("cat", "");
-            return b.build();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
 
-        return null;
-    }
-
-    public URI getPirateBayFrontendSearchURI() {
-        URIBuilder b;
+    public URI getPirateBayFrontendSearchURI(URI frontendUrl) {
         try {
-            b = new URIBuilder(TorrentSearchConstants.PirateBayFrontendUrl);
+            URIBuilder b = new URIBuilder(frontendUrl);
             b.setPathSegments("search", searchString.replace("'", ""));
             return b.build();
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new IllegalArgumentException("Could not build Pirate Bay search URL", e);
         }
-
-        return null;
     }
 }

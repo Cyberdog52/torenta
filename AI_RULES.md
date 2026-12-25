@@ -218,7 +218,15 @@ Add new functionality as a new feature slice following this pattern; do not crea
   user approval and a stated reason. Respect the pinned Java 25 / Angular 6 / Node 10–16 constraints;
   do not silently bump major versions.
 
-### 4.6 Documentation
+### 4.6 Versioning
+
+- Follow Semantic Versioning for every completed application change.
+- Increment the minor version for backward-compatible features or enhancements.
+- Increment the patch version for backward-compatible bug fixes.
+- Major-version changes require explicit user approval.
+- Keep the application version in `build.gradle` and update every surface that duplicates it.
+
+### 4.7 Documentation
 
 - After every code change, review all AI instruction entry points listed in section 7 and every
   `README.md` in the repository. Update anything made inaccurate or incomplete by the change;
