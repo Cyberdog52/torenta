@@ -9,9 +9,9 @@ if [ ! -d "${APP_DIR}" ]; then
   exit 1
 fi
 
-APP_JAR="$(ls "${APP_DIR}"/*.jar 2>/dev/null | head -n 1)"
-if [ -z "${APP_JAR}" ]; then
-  echo "No backend jar found in ${APP_DIR}."
+APP_JAR="${APP_DIR}/torenta.jar"
+if [ ! -f "${APP_JAR}" ]; then
+  echo "Backend jar not found at ${APP_JAR}."
   exit 1
 fi
 

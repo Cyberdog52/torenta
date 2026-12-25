@@ -8,7 +8,7 @@ plugins {
 }
 
 group = 'ch.andreskonrad'
-version = '1.5.1'
+version = '1.5.2'
 
 application {
     mainClass = 'ch.andreskonrad.torenta.TorentaApplication'
@@ -244,6 +244,13 @@ tasks.register('buildFrontend', NpmTask) {
         exclude 'node_modules/**', 'dist/**'
     })
     outputs.dir(layout.projectDirectory.dir('frontend/dist/frontend/browser'))
+    outputs.upToDateWhen { false }
+    doFirst {
+        delete(
+            layout.projectDirectory.dir('frontend/.angular/cache'),
+            layout.projectDirectory.dir('frontend/dist')
+        )
+    }
     args = ['run', 'build']
 }
 
@@ -265,12 +272,17 @@ tasks.named('processResources') {
 // Sync so older jars never linger next to the current one (the launcher runs the first jar found).
 tasks.register('assemblePortableApp', Sync) {
     dependsOn tasks.named('bootJar'), tasks.named('extractJRE')
-    from(tasks.named('bootJar').flatMap { it.archiveFile })
+    from(tasks.named('bootJar').flatMap { it.archiveFile }) {
+        rename { 'torenta.jar' }
+    }
     into(layout.buildDirectory.dir('portable/app'))
 }
 
 tasks.register('preparePortableLayout', Sync) {
     dependsOn tasks.named('assemblePortableApp')
+    doFirst {
+        delete(layout.buildDirectory.dir('portable-dist'))
+    }
     from(layout.buildDirectory.dir('portable'))
     into(layout.buildDirectory.dir('portable-dist'))
     from('scripts/run-torenta.sh')

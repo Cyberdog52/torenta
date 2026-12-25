@@ -9,13 +9,10 @@ if not exist "%APP_DIR%" (
   exit /b 1
 )
 
-for %%f in ("%APP_DIR%\*.jar") do (
-  set "APP_JAR=%%f"
-  goto :jar_found
+set "APP_JAR=%APP_DIR%\torenta.jar"
+
+if not exist "%APP_JAR%" (
+  echo Backend jar not found at %APP_JAR%.
+  exit /b 1
 )
-
-echo No backend jar found in %APP_DIR%.
-exit /b 1
-
-:jar_found
 "%SCRIPT_DIR%runtime\bin\java.exe" -jar "%APP_JAR%"

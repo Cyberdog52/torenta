@@ -31,6 +31,8 @@ which java
 
 #### IntelliJ (optional)
 IntelliJ IDEA is optional and only needed if you prefer running/debugging from the IDE.
+Use the shared `createPortableArchive` run configuration to create the portable ZIP in
+`build/distributions/`.
 
 #### TMDB-Key
 First, you need to get an API key from [TMDB](https://developers.themoviedb.org/3/getting-started/introduction). Configure the key in the application's user preferences (Preferences in the UI).
