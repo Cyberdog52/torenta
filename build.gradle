@@ -8,7 +8,7 @@ plugins {
 }
 
 group = 'ch.andreskonrad'
-version = '1.5.0'
+version = '1.5.1'
 
 application {
     mainClass = 'ch.andreskonrad.torenta.TorentaApplication'
@@ -238,13 +238,17 @@ tasks.register('installFrontend') {
 tasks.register('buildFrontend', NpmTask) {
     dependsOn tasks.named('installFrontend')
     inputs.dir(layout.projectDirectory.dir('frontend/src'))
-    inputs.file(layout.projectDirectory.file('frontend/package.json'))
-    inputs.file(layout.projectDirectory.file('frontend/package-lock.json'))
+    inputs.dir(layout.projectDirectory.dir('frontend/public'))
+    inputs.files(fileTree(frontendDirectory) {
+        include '*.json', '*.js', '*.ts'
+        exclude 'node_modules/**', 'dist/**'
+    })
     outputs.dir(layout.projectDirectory.dir('frontend/dist/frontend/browser'))
     args = ['run', 'build']
 }
 
-tasks.register('copyFrontendToResources', Copy) {
+// Sync (not Copy) so stale hashed bundles from earlier builds are removed from static resources.
+tasks.register('copyFrontendToResources', Sync) {
     dependsOn tasks.named('buildFrontend')
     from('frontend/dist/frontend/browser')
     into(frontendStaticResourcesDirectory)
@@ -258,7 +262,8 @@ tasks.named('processResources') {
     dependsOn tasks.named('copyFrontendToResources')
 }
 
-tasks.register('assemblePortableApp', Copy) {
+// Sync so older jars never linger next to the current one (the launcher runs the first jar found).
+tasks.register('assemblePortableApp', Sync) {
     dependsOn tasks.named('bootJar'), tasks.named('extractJRE')
     from(tasks.named('bootJar').flatMap { it.archiveFile })
     into(layout.buildDirectory.dir('portable/app'))
